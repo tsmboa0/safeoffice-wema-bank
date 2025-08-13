@@ -7,10 +7,17 @@ export default function StatsCards() {
     queryKey: ['/api/dashboard/stats'],
   });
 
+  interface StatsData {
+    pendingApprovals: number;
+    loansProcessed: number;
+    totalTransactions: string;
+    activeCustomers: number;
+  }
+
   const statsData = [
     {
       title: "Pending Approvals",
-      value: stats?.pendingApprovals || "24",
+      value: (stats as StatsData)?.pendingApprovals?.toString() || "24",
       icon: Clock,
       bgColor: "bg-orange-100",
       iconColor: "text-orange-600",
@@ -19,7 +26,7 @@ export default function StatsCards() {
     },
     {
       title: "Loans Processed",
-      value: stats?.loansProcessed || "187",
+      value: (stats as StatsData)?.loansProcessed?.toString() || "187",
       icon: CheckCircle,
       bgColor: "bg-green-100",
       iconColor: "text-green-600",
@@ -28,7 +35,7 @@ export default function StatsCards() {
     },
     {
       title: "Total Transactions",
-      value: stats?.totalTransactions || "₦2.4M",
+      value: (stats as StatsData)?.totalTransactions || "₦2.4M",
       icon: ArrowRightLeft,
       bgColor: "bg-blue-100",
       iconColor: "text-blue-600",
@@ -37,7 +44,7 @@ export default function StatsCards() {
     },
     {
       title: "Active Customers",
-      value: stats?.activeCustomers || "1,247",
+      value: (stats as StatsData)?.activeCustomers?.toString() || "1,247",
       icon: Users,
       bgColor: "bg-purple-100",
       iconColor: "text-purple-600",

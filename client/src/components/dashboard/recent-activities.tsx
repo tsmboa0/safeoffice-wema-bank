@@ -37,7 +37,7 @@ export default function RecentActivities() {
     },
   ];
 
-  const displayActivities = activities || mockActivities;
+  const displayActivities = (activities as any[]) || mockActivities;
 
   const getTimeAgo = (date: Date) => {
     const now = new Date();

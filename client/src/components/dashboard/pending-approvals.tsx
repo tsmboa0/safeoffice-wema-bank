@@ -80,7 +80,7 @@ export default function PendingApprovals() {
 
   // Combine loans and transfers for display
   const pendingItems = [
-    ...loans.map((loan: any) => ({
+    ...(loans as any[]).map((loan: any) => ({
       ...loan,
       type: 'loan',
       transactionNumber: loan.loanNumber,
@@ -88,7 +88,7 @@ export default function PendingApprovals() {
       iconBg: 'bg-green-100',
       iconColor: 'text-green-600',
     })),
-    ...transfers.map((transfer: any) => ({
+    ...(transfers as any[]).map((transfer: any) => ({
       ...transfer,
       type: 'transfer', 
       icon: ArrowRightLeft,

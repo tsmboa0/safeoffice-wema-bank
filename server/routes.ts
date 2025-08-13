@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { loginSchema, otpSchema, securityAnswerSchema } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export function registerRoutes(app: Express): Server {
   // Authentication routes
   app.post("/api/auth/login", async (req, res) => {
     try {
