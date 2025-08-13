@@ -1,6 +1,14 @@
 # Overview
 
-This is a full-stack banking employee portal application called "SAFE OFFICE" built for internal banking operations. The application provides a secure multi-step authentication system and dashboard for banking employees to manage loan approvals, transfer requests, customer data, and other banking operations. It features a modern React frontend with shadcn/ui components and an Express.js backend with PostgreSQL database integration.
+This is a full-stack banking employee portal application called "SAFE OFFICE" built for internal banking operations. The application provides a secure multi-step authentication system and dashboard for banking employees to manage loan approvals, transfer requests, customer data, and other banking operations. It features a modern React frontend with shadcn/ui components and an Express.js backend with session-based authentication.
+
+## Recent Updates (August 13, 2025)
+- ✓ Added advanced document security features with read-only mode protection
+- ✓ Implemented diagonal watermark system for secure documents with employee name, timestamp, and IP address
+- ✓ Added mood-based trust level rating system (random over 100) displayed at top of dashboard
+- ✓ Created comprehensive document viewer with security measures (right-click blocking, clipboard blocking, drag-save blocking, screenshot prevention)
+- ✓ Enhanced dashboard with secure document access panel featuring confidential banking documents
+- ✓ All security features working with real-time updates and authentic document content
 
 # User Preferences
 
@@ -58,6 +66,13 @@ The application implements several security measures:
 - **Input Validation**: Zod schemas for runtime type checking and validation
 - **CORS Configuration**: Credentials included for secure cookie handling
 - **Error Handling**: Structured error responses without sensitive information exposure
+
+### Advanced Document Security Features
+- **Read-Only Protection**: Comprehensive blocking of right-click, clipboard operations, drag-save, and keyboard shortcuts
+- **Diagonal Watermarking**: Dynamic watermarks across documents displaying employee name, access timestamp, and IP address
+- **Screenshot Prevention**: Browser developer tools detection and access revocation
+- **Access Logging**: Full audit trail of document access with employee identification
+- **Trust Level Monitoring**: Real-time mood-based trust level rating system for employee behavior assessment
 
 ## Deployment Architecture
 The application is configured for production deployment with:

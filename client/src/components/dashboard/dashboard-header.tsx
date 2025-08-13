@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Shield, Bell, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
+import TrustLevelIndicator from "./trust-level-indicator";
 
 interface DashboardHeaderProps {
   employee?: {
@@ -14,10 +15,11 @@ export default function DashboardHeader({ employee }: DashboardHeaderProps) {
   const isMobile = useIsMobile();
 
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200">
-      <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center space-x-4">
+    <>
+      <header className="bg-white shadow-sm border-b border-gray-200">
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-3">
               <div className="w-8 h-8 wema-gradient rounded-lg flex items-center justify-center">
                 <Shield className="text-white h-4 w-4" />
@@ -33,8 +35,8 @@ export default function DashboardHeader({ employee }: DashboardHeaderProps) {
                 <a href="#" className="text-gray-600 hover:text-wema-purple transition-colors">Reports</a>
               </nav>
             )}
-          </div>
-          <div className="flex items-center space-x-4">
+            </div>
+            <div className="flex items-center space-x-4">
             <div className="relative">
               <Button 
                 variant="ghost" 
@@ -83,9 +85,15 @@ export default function DashboardHeader({ employee }: DashboardHeaderProps) {
                 <Menu className="h-4 w-4" />
               </Button>
             )}
+            </div>
           </div>
         </div>
-      </div>
     </header>
+    
+    {/* Trust Level Indicator */}
+    <div className="px-4 sm:px-6 lg:px-8 py-4 bg-gray-50">
+      <TrustLevelIndicator />
+    </div>
+    </>
   );
 }

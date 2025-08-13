@@ -5,6 +5,7 @@ import StatsCards from "@/components/dashboard/stats-cards";
 import QuickActions from "@/components/dashboard/quick-actions";
 import RecentActivities from "@/components/dashboard/recent-activities";
 import PendingApprovals from "@/components/dashboard/pending-approvals";
+import SecureDocuments from "@/components/dashboard/secure-documents";
 
 export default function Dashboard() {
   const { data: employee } = useQuery({
@@ -34,8 +35,13 @@ export default function Dashboard() {
             <RecentActivities />
           </div>
 
-          {/* Pending Approvals Table */}
-          <PendingApprovals />
+          {/* Secure Documents and Pending Approvals */}
+          <div className="grid lg:grid-cols-2 gap-6 mb-8">
+            <SecureDocuments employeeName={employee?.name || "John Adebayo"} />
+            <div>
+              <PendingApprovals />
+            </div>
+          </div>
         </main>
       </div>
     </div>
