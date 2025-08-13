@@ -1,0 +1,43 @@
+import { useQuery } from "@tanstack/react-query";
+import DashboardHeader from "@/components/dashboard/dashboard-header";
+import Sidebar from "@/components/dashboard/sidebar";
+import StatsCards from "@/components/dashboard/stats-cards";
+import QuickActions from "@/components/dashboard/quick-actions";
+import RecentActivities from "@/components/dashboard/recent-activities";
+import PendingApprovals from "@/components/dashboard/pending-approvals";
+
+export default function Dashboard() {
+  const { data: employee } = useQuery({
+    queryKey: ['/api/auth/me'],
+    queryFn: () => ({ name: 'John Adebayo', role: 'Senior Banking Officer' }),
+  });
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <DashboardHeader employee={employee} />
+      
+      <div className="flex">
+        <Sidebar />
+        
+        <main className="flex-1 p-6">
+          {/* Dashboard Stats */}
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-gray-900 mb-6">Dashboard Overview</h1>
+            <StatsCards />
+          </div>
+
+          {/* Quick Actions and Recent Activities */}
+          <div className="grid lg:grid-cols-3 gap-6 mb-8">
+            <div className="lg:col-span-2">
+              <QuickActions />
+            </div>
+            <RecentActivities />
+          </div>
+
+          {/* Pending Approvals Table */}
+          <PendingApprovals />
+        </main>
+      </div>
+    </div>
+  );
+}
