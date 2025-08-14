@@ -47,9 +47,9 @@ export default function Login() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-purple-50">
+    <div className="bg-gradient-to-br from-gray-50 to-purple-50">
       <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="max-w-md w-full">
+        <div className="max-w-md max-w-lg w-full">
           <div className="bg-white rounded-xl shadow-xl p-8">
             {renderHeader()}
             
