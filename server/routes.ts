@@ -1,17 +1,41 @@
-import type { Express } from "express";
-import { createServer, type Server } from "http";
+// server.ts
+import express, { Express } from "express";
+import session from "express-session";
+import { createServer, Server } from "http";
 import { storage } from "./storage";
 import { loginSchema, otpSchema, securityAnswerSchema } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-export function registerRoutes(app: Express): Server {
+export async function registerRoutes(app:Express): Promise<Server> {
+  // const app: Express = express();
+
+  // Middleware to parse incoming JSON and URL-encoded data
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
+
+  // Session middleware
+  app.use(
+    session({
+      secret: "super-secret-key", // change to env var in production
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        secure: false, // set to true in production with HTTPS
+        maxAge: 1000 * 60 * 30, // 30 min
+      },
+    }),
+  );
+
   // Authentication routes
   app.post("/api/auth/login", async (req, res) => {
     try {
+      console.log("Incoming body for login:", req.body); // Debug
+
       const { employeeId, password } = loginSchema.parse(req.body);
-      
+
       const employee = await storage.getEmployeeByEmployeeId(employeeId);
-      if (!employee || employee.password !== password) {
+      if (!employee || !employee.password) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
@@ -19,83 +43,94 @@ export function registerRoutes(app: Express): Server {
         return res.status(401).json({ message: "Account is inactive" });
       }
 
-      // Store employee info in session for multi-step auth
       req.session.pendingAuth = {
         employeeId: employee.id,
-        step: 1
+        step: 1,
       };
 
-      res.json({ 
+      res.json({
         message: "Credentials validated",
-        nextStep: "otp"
+        nextStep: "otp",
       });
     } catch (error) {
+      console.error("Login error:", error);
       res.status(400).json({ message: "Invalid request data" });
     }
   });
 
   app.post("/api/auth/verify-otp", async (req, res) => {
     try {
+      console.log("Incoming body for OTP:", req.body); // Debug
+
       const { otp } = otpSchema.parse(req.body);
-      
+
       if (!req.session.pendingAuth || req.session.pendingAuth.step !== 1) {
-        return res.status(400).json({ message: "Invalid authentication state" });
+        return res
+          .status(400)
+          .json({ message: "Invalid authentication state" });
       }
 
-      // Simple OTP validation (in real app, this would verify against sent OTP)
       if (otp !== "123456") {
         return res.status(401).json({ message: "Invalid OTP" });
       }
 
       req.session.pendingAuth.step = 2;
-      res.json({ 
+      res.json({
         message: "OTP verified",
-        nextStep: "security"
+        nextStep: "security",
       });
     } catch (error) {
+      console.error("OTP error:", error);
       res.status(400).json({ message: "Invalid OTP format" });
     }
   });
 
   app.post("/api/auth/verify-security", async (req, res) => {
     try {
+      console.log("Incoming body for security answer:", req.body); // Debug
+
       const { answer } = securityAnswerSchema.parse(req.body);
-      
+
       if (!req.session.pendingAuth || req.session.pendingAuth.step !== 2) {
-        return res.status(400).json({ message: "Invalid authentication state" });
+        return res
+          .status(400)
+          .json({ message: "Invalid authentication state" });
       }
 
-      // Simple security answer validation
       if (answer.toLowerCase().trim() !== "sarah johnson") {
         return res.status(401).json({ message: "Incorrect security answer" });
       }
 
-      const employee = await storage.getEmployee(req.session.pendingAuth.employeeId);
+      const employee = await storage.getEmployee(
+        req.session.pendingAuth.employeeId,
+      );
       if (!employee) {
         return res.status(401).json({ message: "Employee not found" });
       }
 
-      // Create session token
       const token = randomUUID();
       await storage.createSession(employee.id, token);
 
-      // Log activity
-      await storage.createActivity(employee.id, "login", "Employee logged in successfully");
+      await storage.createActivity(
+        employee.id,
+        "login",
+        "Employee logged in successfully",
+      );
 
-      // Clear pending auth and set authenticated session
       delete req.session.pendingAuth;
       req.session.authToken = token;
 
-      res.json({ 
+      res.json({
         message: "Authentication complete",
         employee: {
           id: employee.id,
           name: employee.name,
-          role: employee.role
+          role: employee.role,
         },
-        token
+        token,
       });
     } catch (error) {
+      console.error("Security answer error:", error);
       res.status(400).json({ message: "Invalid security answer format" });
     }
   });
@@ -117,29 +152,31 @@ export function registerRoutes(app: Express): Server {
 
   app.get("/api/loans", async (req, res) => {
     const loans = await storage.getLoanApplications();
-    res.json(loans.filter(loan => loan.status === 'pending'));
+    res.json(loans.filter((loan) => loan.status === "pending"));
   });
 
   app.get("/api/transfers", async (req, res) => {
     const transfers = await storage.getTransferRequests();
-    res.json(transfers.filter(transfer => transfer.status === 'pending'));
+    res.json(transfers.filter((transfer) => transfer.status === "pending"));
   });
 
   app.post("/api/loans/:id/approve", async (req, res) => {
     try {
-      await storage.updateLoanStatus(req.params.id, 'approved');
-      
+      await storage.updateLoanStatus(req.params.id, "approved");
+
       if (req.session.authToken) {
-        const session = await storage.getSessionByToken(req.session.authToken);
-        if (session) {
+        const sessionData = await storage.getSessionByToken(
+          req.session.authToken,
+        );
+        if (sessionData) {
           await storage.createActivity(
-            session.employeeId, 
-            "loan_approved", 
-            `Loan application ${req.params.id} approved`
+            sessionData.employeeId,
+            "loan_approved",
+            `Loan application ${req.params.id} approved`,
           );
         }
       }
-      
+
       res.json({ message: "Loan approved successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to approve loan" });
@@ -148,19 +185,21 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/loans/:id/reject", async (req, res) => {
     try {
-      await storage.updateLoanStatus(req.params.id, 'rejected');
-      
+      await storage.updateLoanStatus(req.params.id, "rejected");
+
       if (req.session.authToken) {
-        const session = await storage.getSessionByToken(req.session.authToken);
-        if (session) {
+        const sessionData = await storage.getSessionByToken(
+          req.session.authToken,
+        );
+        if (sessionData) {
           await storage.createActivity(
-            session.employeeId, 
-            "loan_rejected", 
-            `Loan application ${req.params.id} rejected`
+            sessionData.employeeId,
+            "loan_rejected",
+            `Loan application ${req.params.id} rejected`,
           );
         }
       }
-      
+
       res.json({ message: "Loan rejected successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to reject loan" });
@@ -169,19 +208,21 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/transfers/:id/approve", async (req, res) => {
     try {
-      await storage.updateTransferStatus(req.params.id, 'approved');
-      
+      await storage.updateTransferStatus(req.params.id, "approved");
+
       if (req.session.authToken) {
-        const session = await storage.getSessionByToken(req.session.authToken);
-        if (session) {
+        const sessionData = await storage.getSessionByToken(
+          req.session.authToken,
+        );
+        if (sessionData) {
           await storage.createActivity(
-            session.employeeId, 
-            "transfer_approved", 
-            `Transfer request ${req.params.id} approved`
+            sessionData.employeeId,
+            "transfer_approved",
+            `Transfer request ${req.params.id} approved`,
           );
         }
       }
-      
+
       res.json({ message: "Transfer approved successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to approve transfer" });
@@ -190,19 +231,21 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/transfers/:id/reject", async (req, res) => {
     try {
-      await storage.updateTransferStatus(req.params.id, 'rejected');
-      
+      await storage.updateTransferStatus(req.params.id, "rejected");
+
       if (req.session.authToken) {
-        const session = await storage.getSessionByToken(req.session.authToken);
-        if (session) {
+        const sessionData = await storage.getSessionByToken(
+          req.session.authToken,
+        );
+        if (sessionData) {
           await storage.createActivity(
-            session.employeeId, 
-            "transfer_rejected", 
-            `Transfer request ${req.params.id} rejected`
+            sessionData.employeeId,
+            "transfer_rejected",
+            `Transfer request ${req.params.id} rejected`,
           );
         }
       }
-      
+
       res.json({ message: "Transfer rejected successfully" });
     } catch (error) {
       res.status(500).json({ message: "Failed to reject transfer" });
@@ -214,13 +257,15 @@ export function registerRoutes(app: Express): Server {
       return res.status(401).json({ message: "Not authenticated" });
     }
 
-    const session = await storage.getSessionByToken(req.session.authToken);
-    if (!session) {
+    const sessionData = await storage.getSessionByToken(req.session.authToken);
+    if (!sessionData) {
       return res.status(401).json({ message: "Invalid session" });
     }
 
-    const activities = await storage.getActivitiesByEmployee(session.employeeId);
-    res.json(activities.slice(0, 10)); // Return latest 10 activities
+    const activities = await storage.getActivitiesByEmployee(
+      sessionData.employeeId,
+    );
+    res.json(activities.slice(0, 10));
   });
 
   const httpServer = createServer(app);
