@@ -46,6 +46,7 @@ export class MemStorage implements IStorage {
   private loanApplications: Map<string, LoanApplication>;
   private transferRequests: Map<string, TransferRequest>;
   private activities: Map<string, Activity>;
+  private loansProcessedCount: number;
 
   constructor() {
     this.employees = new Map();
@@ -53,6 +54,7 @@ export class MemStorage implements IStorage {
     this.loanApplications = new Map();
     this.transferRequests = new Map();
     this.activities = new Map();
+    this.loansProcessedCount = 187; // Default value
     
     // Initialize with sample data
     this.initializeData();
@@ -72,30 +74,20 @@ export class MemStorage implements IStorage {
     this.employees.set(employee.id, employee);
 
     // Create sample loan applications
-    const loanApp: LoanApplication = {
-      id: randomUUID(),
-      loanNumber: "LOAN-005623",
-      customerName: "Emeka Okafor",
-      customerAccount: "9876543210",
-      amount: 5000000,
-      priority: "medium",
-      status: "pending",
-      createdAt: new Date(),
-    };
-    this.loanApplications.set(loanApp.id, loanApp);
+    const loanApps: LoanApplication[] = [
+      { id: randomUUID(), loanNumber: "LOAN-005623", customerName: "Emeka Okafor", customerAccount: "9876543210", amount: 5000000, priority: "medium", status: "pending", createdAt: new Date() },
+      { id: randomUUID(), loanNumber: "LOAN-005624", customerName: "Chioma Nwosu", customerAccount: "2345678901", amount: 3000000, priority: "high", status: "pending", createdAt: new Date() },
+      { id: randomUUID(), loanNumber: "LOAN-005625", customerName: "Aisha Bello", customerAccount: "4567890123", amount: 7000000, priority: "low", status: "pending", createdAt: new Date() },
+    ];
+    loanApps.forEach(app => this.loanApplications.set(app.id, app));
 
-    // Create sample transfer request
-    const transferReq: TransferRequest = {
-      id: randomUUID(),
-      transactionNumber: "TXN-001247",
-      customerName: "Adunni Adebayo",
-      customerAccount: "1234567890",
-      amount: 2500000,
-      priority: "high",
-      status: "pending",
-      createdAt: new Date(),
-    };
-    this.transferRequests.set(transferReq.id, transferReq);
+    // Create sample transfer requests
+    const transferReqs: TransferRequest[] = [
+      { id: randomUUID(), transactionNumber: "TXN-001247", customerName: "Adunni Adebayo", customerAccount: "1234567890", amount: 2500000, priority: "high", status: "pending", createdAt: new Date() },
+      { id: randomUUID(), transactionNumber: "TXN-001248", customerName: "Femi Adekunle", customerAccount: "3456789012", amount: 1500000, priority: "medium", status: "pending", createdAt: new Date() },
+      { id: randomUUID(), transactionNumber: "TXN-001249", customerName: "Ngozi Okoro", customerAccount: "5678901234", amount: 500000, priority: "high", status: "pending", createdAt: new Date() },
+    ];
+    transferReqs.forEach(req => this.transferRequests.set(req.id, req));
   }
 
   async getEmployee(id: string): Promise<Employee | undefined> {
@@ -153,7 +145,10 @@ export class MemStorage implements IStorage {
 
   async updateLoanStatus(id: string, status: string): Promise<void> {
     const loan = this.loanApplications.get(id);
-    if (loan) {
+    if (loan && loan.status !== status) {
+      if (status === 'approved') {
+        this.loansProcessedCount++;
+      }
       loan.status = status;
       this.loanApplications.set(id, loan);
     }
@@ -200,7 +195,7 @@ export class MemStorage implements IStorage {
     
     return {
       pendingApprovals: pendingLoans + pendingTransfers,
-      loansProcessed: 187,
+      loansProcessed: this.loansProcessedCount,
       totalTransactions: "₦2.4M",
       activeCustomers: 1247,
     };

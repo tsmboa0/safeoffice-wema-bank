@@ -1,8 +1,9 @@
 import { Link } from "wouter";
-import { Shield, Bell, LogOut, Menu } from "lucide-react";
+import { Shield, Bell, LogOut, Menu, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import TrustLevelIndicator from "./trust-level-indicator";
+import { useTime } from "@/contexts/TimeContext";
 
 interface DashboardHeaderProps {
   employee?: {
@@ -13,6 +14,7 @@ interface DashboardHeaderProps {
 
 export default function DashboardHeader({ employee }: DashboardHeaderProps) {
   const isMobile = useIsMobile();
+  const { isReadOnly } = useTime();
 
   return (
     <>
@@ -90,7 +92,13 @@ export default function DashboardHeader({ employee }: DashboardHeaderProps) {
         </div>
     </header>
     
-    {/* Trust Level Indicator */}
+    {isReadOnly && (
+        <div className="bg-yellow-100 border-b border-yellow-200 text-yellow-800 px-4 py-2 text-center text-sm flex items-center justify-center gap-2">
+            <EyeOff className="h-4 w-4" />
+            <span>System is in <strong>View-Only Mode</strong>. Actions are disabled until 8:00 AM.</span>
+        </div>
+    )}
+    
     <div className="px-4 sm:px-6 lg:px-8 py-4 bg-gray-50">
       <TrustLevelIndicator />
     </div>

@@ -5,10 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { useState } from "react";
+import { useTime } from "@/contexts/TimeContext";
 
 export default function PendingApprovals() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [showAll, setShowAll] = useState(false);
+  const { isReadOnly } = useTime();
 
   const { data: loans = [], isLoading: loansLoading } = useQuery({
     queryKey: ['/api/loans'],
@@ -26,6 +31,7 @@ export default function PendingApprovals() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/loans'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       toast({
         title: "Loan Approved",
         description: "Loan application has been approved successfully.",
@@ -41,6 +47,7 @@ export default function PendingApprovals() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/loans'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       toast({
         title: "Loan Rejected",
         description: "Loan application has been rejected.",
@@ -56,6 +63,7 @@ export default function PendingApprovals() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/transfers'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       toast({
         title: "Transfer Approved",
         description: "Transfer request has been approved successfully.",
@@ -71,6 +79,7 @@ export default function PendingApprovals() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/transfers'] });
       queryClient.invalidateQueries({ queryKey: ['/api/dashboard/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/activities'] });
       toast({
         title: "Transfer Rejected",
         description: "Transfer request has been rejected.",
@@ -114,6 +123,8 @@ export default function PendingApprovals() {
     }
   };
 
+  const displayedItems = showAll ? pendingItems : pendingItems.slice(0, 6);
+
   if (loansLoading || transfersLoading) {
     return (
       <Card className="shadow-sm border border-gray-200">
@@ -140,8 +151,9 @@ export default function PendingApprovals() {
             variant="link" 
             className="text-wema-purple hover:text-wema-dark font-medium text-sm"
             data-testid="button-view-all-approvals"
+            onClick={() => setShowAll(!showAll)}
           >
-            View All
+            {showAll ? 'View Less' : 'View All'}
           </Button>
         </div>
       </div>
@@ -167,14 +179,14 @@ export default function PendingApprovals() {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {pendingItems.length === 0 ? (
+            {displayedItems.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
                   No pending approvals at this time.
                 </td>
               </tr>
             ) : (
-              pendingItems.map((item: any) => (
+              displayedItems.map((item: any) => (
                 <tr key={item.id} data-testid={`row-${item.type}-${item.id}`}>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
@@ -202,48 +214,76 @@ export default function PendingApprovals() {
                     </Badge>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-green-600 hover:text-green-900"
-                      onClick={() => {
-                        if (item.type === 'loan') {
-                          approveLoanMutation.mutate(item.id);
-                        } else {
-                          approveTransferMutation.mutate(item.id);
-                        }
-                      }}
-                      disabled={
-                        approveLoanMutation.isPending || 
-                        approveTransferMutation.isPending ||
-                        rejectLoanMutation.isPending ||
-                        rejectTransferMutation.isPending
-                      }
-                      data-testid={`button-approve-${item.type}-${item.id}`}
-                    >
-                      <Check className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-red-600 hover:text-red-900"
-                      onClick={() => {
-                        if (item.type === 'loan') {
-                          rejectLoanMutation.mutate(item.id);
-                        } else {
-                          rejectTransferMutation.mutate(item.id);
-                        }
-                      }}
-                      disabled={
-                        approveLoanMutation.isPending || 
-                        approveTransferMutation.isPending ||
-                        rejectLoanMutation.isPending ||
-                        rejectTransferMutation.isPending
-                      }
-                      data-testid={`button-reject-${item.type}-${item.id}`}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-green-600 hover:text-green-900"
+                          data-testid={`button-approve-${item.type}-${item.id}`}
+                          disabled={isReadOnly}
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure you want to approve?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action will approve the {item.type} request for {item.customerName} in the amount of {formatAmount(item.amount)}. This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => {
+                              if (item.type === 'loan') {
+                                approveLoanMutation.mutate(item.id);
+                              } else {
+                                approveTransferMutation.mutate(item.id);
+                              }
+                            }}
+                          >
+                            Approve
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-600 hover:text-red-900"
+                          data-testid={`button-reject-${item.type}-${item.id}`}
+                          disabled={isReadOnly}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure you want to reject?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action will reject the {item.type} request for {item.customerName} in the amount of {formatAmount(item.amount)}. This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => {
+                              if (item.type === 'loan') {
+                                rejectLoanMutation.mutate(item.id);
+                              } else {
+                                rejectTransferMutation.mutate(item.id);
+                              }
+                            }}
+                          >
+                            Reject
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                     <Button
                       variant="ghost"
                       size="sm"
