@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Shield, ShieldQuestion, Lock, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import avatar from "@/assets/images/safeoffice_avatar.png";
+import avatan from "@/assets/images/full_avatar.png";
 
 export default function Landing() {
   return (
@@ -83,7 +83,7 @@ export default function Landing() {
               {/* Professional banking illustration */}
               <div className="hidden lg:block">
                 <img 
-                  src={avatar}
+                  src={avatan}
                   alt="Professional banking technology" 
                   className="rounded-2xl w-full h-full"
                 />
