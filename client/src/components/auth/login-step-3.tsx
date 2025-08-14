@@ -265,30 +265,32 @@ export default function LoginStep3({ onComplete, onBack }: LoginStep3Props) {
           onChange={(e) => setInputMessage(e.target.value)}
           onKeyPress={handleKeyPress}
           className="flex-1 rounded-full border-gray-300 focus:border-purple-500 focus:ring-purple-500"
-          disabled={isTyping || sendMessageMutation.isPending}
+          disabled={isTyping || sendMessageMutation.isPending || showActionButton}
         />
         <Button 
           onClick={handleSendMessage}
           className="bg-purple-600 hover:bg-purple-700 rounded-full px-4"
-          disabled={isTyping || sendMessageMutation.isPending || !inputMessage.trim()}
+          disabled={isTyping || sendMessageMutation.isPending || !inputMessage.trim() || showActionButton}
         >
           <Send className="h-4 w-4" />
         </Button>
       </div>
 
-      <Button 
-        className="w-full bg-green-600 hover:bg-green-700"
-        data-testid="proceed-button"
-        onClick={() => {
-          if(isAccessGranted){
-            setLocation("/dashboard");
-          } else {
-            setLocation("/");
-          }
-        }}
-      >
-        {isAccessGranted ? "Enter Dashboard" : "Go Back"}
-      </Button>
+      {showActionButton && (
+        <Button 
+          className={`w-full ${isAccessGranted ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-800 hover:bg-gray-900'}`}
+          data-testid="proceed-button"
+          onClick={() => {
+            if (isAccessGranted) {
+              setLocation("/dashboard");
+            } else {
+              setLocation("/");
+            }
+          }}
+        >
+          {isAccessGranted ? "Enter Dashboard" : "Go Back Home"}
+        </Button>
+      )}
 
       {/* Back Button */}
       <div className="text-center">

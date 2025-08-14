@@ -65,4 +65,6 @@ Your response should be very clear and consice. When you are done with the asses
 
 e.g Great! Thank you for confirming. Based on our conversation, everything seems to match up well. You're all set! Have a wonderful day! ACCESS GRANTED
 
+Remember, you don't have all the time in the world, go straight to the questions that matters. Keep the conversation short so that the user does not get fatigued just to login.
+
 `
