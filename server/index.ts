@@ -68,8 +68,8 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 const httpServer = createServer(app);
 
 (async () => {
-  if (app.get("env") === "development") {
-    await setupVite(app, httpServer); // ✅ Pass HTTP server, not Express app
+  if (process.env.NODE_ENV === "development") {
+    await setupVite(app, httpServer);
   } else {
     serveStatic(app);
   }

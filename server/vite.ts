@@ -16,11 +16,13 @@ export function log(message: string, source = "express") {
 }
 
 export async function setupVite(app: Express, server: Server) {
-  // Only import vite in development
+  // This function should never be called in production
+  // The esbuild external flag should prevent vite from being bundled
   if (process.env.NODE_ENV === "production") {
-    throw new Error("setupVite should not be called in production");
+    throw new Error("Vite setup is not available in production build");
   }
 
+  // Only import vite in development
   const { createServer: createViteServer, createLogger } = await import("vite");
   const viteConfig = await import("../vite.config");
   
