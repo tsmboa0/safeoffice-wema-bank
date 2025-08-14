@@ -6,53 +6,33 @@ export default function RecentActivities() {
     queryKey: ['/api/activities'],
   });
 
-  const mockActivities = [
-    {
-      id: "1",
-      action: "loan_approved",
-      description: "Loan approved for Customer #12847",
-      createdAt: new Date(Date.now() - 2 * 60 * 1000),
-      color: "bg-green-500",
-    },
-    {
-      id: "2", 
-      action: "transfer_approved",
-      description: "Transfer of ₦500,000 approved",
-      createdAt: new Date(Date.now() - 15 * 60 * 1000),
-      color: "bg-blue-500",
-    },
-    {
-      id: "3",
-      action: "data_exported", 
-      description: "Customer data exported",
-      createdAt: new Date(Date.now() - 60 * 60 * 1000),
-      color: "bg-purple-500",
-    },
-    {
-      id: "4",
-      action: "account_updated",
-      description: "Account status updated", 
-      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      color: "bg-orange-500",
-    },
-  ];
-
-  const displayActivities = (activities as any[]) || mockActivities;
+  const displayActivities = (activities as any[]) || [];
 
   const getTimeAgo = (date: Date) => {
     const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
+    const activityDate = new Date(date);
+    const diffMs = now.getTime() - activityDate.getTime();
     const diffMins = Math.floor(diffMs / (1000 * 60));
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
 
+    if (diffMins < 1) {
+      return activityDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
     if (diffMins < 60) {
       return diffMins === 1 ? "1 minute ago" : `${diffMins} minutes ago`;
     } else if (diffHours < 24) {
       return diffHours === 1 ? "1 hour ago" : `${diffHours} hours ago`;
     } else {
-      return date.toLocaleDateString();
+      return activityDate.toLocaleDateString();
     }
   };
+  
+  const getActivityColor = (action: string) => {
+    if (action.includes('approved')) return 'bg-green-500';
+    if (action.includes('rejected')) return 'bg-red-500';
+    if (action.includes('login')) return 'bg-blue-500';
+    return 'bg-purple-500';
+  }
 
   return (
     <div>
@@ -73,19 +53,23 @@ export default function RecentActivities() {
             </div>
           ) : (
             <div className="space-y-4">
-              {displayActivities.map((activity) => (
-                <div 
-                  key={activity.id} 
-                  className="flex items-start space-x-3"
-                  data-testid={`activity-${activity.id}`}
-                >
-                  <div className={`w-2 h-2 ${activity.color} rounded-full mt-2`}></div>
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">{activity.description}</p>
-                    <p className="text-xs text-gray-500">{getTimeAgo(new Date(activity.createdAt))}</p>
+              {displayActivities.length === 0 ? (
+                <p className="text-sm text-gray-500">No recent activities.</p>
+              ) : (
+                displayActivities.map((activity) => (
+                  <div 
+                    key={activity.id} 
+                    className="flex items-start space-x-3"
+                    data-testid={`activity-${activity.id}`}
+                  >
+                    <div className={`w-2 h-2 ${getActivityColor(activity.action)} rounded-full mt-2`}></div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{activity.description}</p>
+                      <p className="text-xs text-gray-500">{getTimeAgo(activity.createdAt)}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           )}
         </CardContent>

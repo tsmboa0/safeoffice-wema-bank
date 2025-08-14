@@ -87,7 +87,7 @@ export default function DocumentViewer({ title, content, employeeName, onClose }
         <CardHeader className="flex flex-row items-center justify-between border-b bg-purple-50">
           <div className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-purple-600" />
-            <CardTitle className="text-purple-900">SECURE DOCUMENT VIEWER</CardTitle>
+            <CardTitle className="text-purple-900">SANDBOX VIEWER</CardTitle>
           </div>
           <Button
             variant="ghost"
