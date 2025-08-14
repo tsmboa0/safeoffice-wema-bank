@@ -5,6 +5,11 @@ import { createServer, Server } from "http";
 import { storage } from "./storage";
 import { loginSchema, otpSchema, securityAnswerSchema } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { AgentService } from "./services/agent.service";
+import { twilioClient, WhatsappService } from "./services/whatsapp.service";
+
+const agentService = new AgentService();
+const whatsappService = new WhatsappService();
 
 export async function registerRoutes(app:Express): Promise<Server> {
   // const app: Express = express();
@@ -26,6 +31,27 @@ export async function registerRoutes(app:Express): Promise<Server> {
       },
     }),
   );
+
+  // Agent routes
+  app.post("/api/agent/security", async (req, res) => {
+    console.log("Incoming body for security:", req.body);
+    const { message, employeeId } = req.body;
+    const response = await agentService.processMessage({ message, action: "SECURITY", employeeId });
+    res.json({ message: response });
+  });
+
+  app.post("/api/agent/chat", async (req, res) => {
+    console.log("Incoming body for chat:", req.body);
+    const { Body, From, To, ProfileName } = req.body;
+    const response = await agentService.processMessage({ message: Body, action: "CHAT", name: ProfileName });
+    console.log(`Sending message to: ${To} from: ${From} with response: ${response}`);
+    await twilioClient.messages.create({
+      from: To,
+      to: From,
+      body: response,
+    });
+    console.log("message sent")
+  });
 
   // Authentication routes
   app.post("/api/auth/login", async (req, res) => {
@@ -70,7 +96,7 @@ export async function registerRoutes(app:Express): Promise<Server> {
           .json({ message: "Invalid authentication state" });
       }
 
-      if (otp !== "123456") {
+      if (otp !== "832194") {
         return res.status(401).json({ message: "Invalid OTP" });
       }
 
