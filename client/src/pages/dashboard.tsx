@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import DashboardHeader from "@/components/dashboard/dashboard-header";
 import Sidebar from "@/components/dashboard/sidebar";
 import StatsCards from "@/components/dashboard/stats-cards";
-import QuickActions from "@/components/dashboard/quick-actions";
 import RecentActivities from "@/components/dashboard/recent-activities";
 import PendingApprovals from "@/components/dashboard/pending-approvals";
 import SecureDocuments from "@/components/dashboard/secure-documents";
+import SecurityPosture from "@/components/dashboard/security-posture";
 
 export default function Dashboard() {
   const { data: employee } = useQuery({
@@ -16,10 +16,10 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       <DashboardHeader employee={employee} />
-      
+
       <div className="flex">
         <Sidebar />
-        
+
         <main className="flex-1 p-6">
           {/* Dashboard Stats */}
           <div className="mb-8">
@@ -27,19 +27,14 @@ export default function Dashboard() {
             <StatsCards />
           </div>
 
-          {/* Quick Actions and Recent Activities */}
           <div className="grid lg:grid-cols-3 gap-6 mb-8">
-            <div className="lg:col-span-2">
-              <QuickActions />
-            </div>
-            <RecentActivities />
-          </div>
-
-          {/* Secure Documents and Pending Approvals */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-8">
-            <SecureDocuments employeeName={employee?.name || "John Adebayo"} />
-            <div>
+            <div className="lg:col-span-2 space-y-6">
               <PendingApprovals />
+              <SecureDocuments employeeName={employee?.name || "John Adebayo"} />
+            </div>
+            <div className="lg:col-span-1 space-y-6">
+              <SecurityPosture />
+              <RecentActivities />
             </div>
           </div>
         </main>
