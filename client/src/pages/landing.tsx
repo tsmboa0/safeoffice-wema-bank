@@ -72,7 +72,7 @@ export default function Landing() {
                   </Link>
                   <Button 
                     variant="outline" 
-                    className="border-2 border-white text-white hover:bg-white hover:text-wema-purple"
+                    className="bg-white text-wema-purple hover:bg-gray-100"
                     size="lg"
                     data-testid="button-learn-more"
                   >
@@ -85,7 +85,7 @@ export default function Landing() {
                 <img 
                   src={avatar}
                   alt="Professional banking technology" 
-                  className="rounded-2xl shadow-2xl w-full h-auto"
+                  className="rounded-2xl w-full h-full"
                 />
               </div>
             </div>
@@ -116,8 +116,8 @@ export default function Landing() {
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Lock className="h-8 w-8 text-blue-600" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">End-to-End Encryption</h3>
-              <p className="text-gray-600">All data is encrypted in transit and at rest with bank-grade security protocols.</p>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">AI-Powered Behavioral Biometrics</h3>
+              <p className="text-gray-600">Verify user authenticity via user's behavioral patterns powered by LLM</p>
             </div>
             <div className="text-center p-6">
               <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
